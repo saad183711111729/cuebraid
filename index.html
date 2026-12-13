@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; img-src data: blob: 'self'; media-src blob:; base-uri 'none'; form-action 'none'"
+    />
+    <meta
+      name="description"
+      content="Repair changing subtitle drift with local video anchors, piecewise time mapping and an overlap audit. Export SRT or WebVTT."
+    />
+    <title>Cuebraid · Caption retiming</title>
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="core.js"></script>
+    <script defer src="common.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="brand">
+          <svg aria-hidden="true" viewBox="0 0 36 36">
+            <rect width="36" height="36" rx="10" fill="var(--accent)" />
+            <path
+              fill="none"
+              stroke="var(--on)"
+              stroke-width="2.6"
+              d="M7 10h22v16H7z M11 16h5m3 0h6M11 21h9"
+            /></svg
+          >Cuebraid
+        </div>
+        <small>Caption retiming &nbsp; / &nbsp; 1.0</small>
+      </header>
+      <div class="hero">
+        <h1>Put dialogue back in sync.</h1>
+        <p>
+          Match a subtitle to a moment in the video. Add more anchors where
+          drift changes, then review the adjusted cues before export.
+        </p>
+      </div>
+      <div id="alert" role="alert"></div>
+      <noscript>Enable JavaScript to use this tool.</noscript>
+      <div class="stack">
+        <div class="panel split">
+          <div class="row">
+            <input hidden type="file" id="file" accept=".srt,.vtt" /><button
+              id="load"
+              class="primary"
+            >
+              Open captions</button
+            ><input
+              hidden
+              type="file"
+              id="film"
+              accept="video/*,audio/*"
+            /><button id="video">Add video or audio</button
+            ><button id="sample">Example</button>
+          </div>
+          <div class="row">
+            <button id="srt">Save SRT</button><button id="vtt">Save VTT</button>
+          </div>
+        </div>
+        <div class="grid">
+          <div class="panel stack">
+            <video controls id="player" hidden></video>
+            <div class="split">
+              <h2>Sync anchors</h2>
+              <button id="clear">Reset</button>
+            </div>
+            <p>
+              Pick a cue below or enter an original time and its new position in
+              seconds.
+            </p>
+            <div class="two">
+              <label
+                >Original (s)<input
+                  id="from"
+                  type="number"
+                  min="0"
+                  step=".001"
+                  value="5" /></label
+              ><label
+                >Target (s)<input
+                  id="to"
+                  type="number"
+                  min="0"
+                  step=".001"
+                  value="5.4"
+              /></label>
+            </div>
+            <div class="row">
+              <button id="clock" disabled>Use player time</button
+              ><button id="add" class="primary">Set anchor</button>
+            </div>
+            <div id="anchors"></div>
+            <small
+              >Outside the anchors, the nearest offset stays constant. Reset
+              removes all anchors.</small
+            >
+          </div>
+          <div class="panel stack">
+            <div class="split">
+              <h2>Timing review</h2>
+              <span class="pill" id="mode"></span>
+            </div>
+            <div id="stats" class="stats"></div>
+            <div id="plot"></div>
+            <div class="split">
+              <label
+                ><input type="checkbox" id="only" /> Show overlaps only</label
+              ><small id="count"></small>
+            </div>
+            <div class="scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Pick cue</th>
+                    <th>New start</th>
+                    <th>Shift</th>
+                    <th>Text</th>
+                  </tr>
+                </thead>
+                <tbody id="list"></tbody>
+              </table>
+            </div>
+            <div class="split">
+              <button id="prev">Previous</button><button id="next">Next</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        <span>Runs on your device · No uploads or analytics</span
+        ><span>Foldframe &nbsp; / &nbsp; MIT</span>
+      </footer>
+    </main>
+  </body>
+</html>
